@@ -3,13 +3,18 @@ import type { Actions, PageServerLoad } from './$types'
 import { getProfile } from '$lib/server/db/profiles'
 import { promoteInvites } from '$lib/server/db/judges'
 
+const VALID_STEPS = new Set(['email', 'verify'])
+const VALID_ERRORS = new Set(['oauth_failed'])
+
 export const load: PageServerLoad = async ({ locals: { safeGetSession }, url }) => {
   const { user } = await safeGetSession()
   if (user) redirect(303, '/dashboard')
 
-  const step  = url.searchParams.get('step') ?? 'email'
-  const email = url.searchParams.get('email') ?? ''
-  const error = url.searchParams.get('error') ?? null
+  const rawStep  = url.searchParams.get('step') ?? 'email'
+  const step     = VALID_STEPS.has(rawStep) ? rawStep : 'email'
+  const email    = url.searchParams.get('email') ?? ''
+  const rawError = url.searchParams.get('error') ?? null
+  const error    = rawError && VALID_ERRORS.has(rawError) ? rawError : null
 
   return { step, email, error }
 }
@@ -20,7 +25,7 @@ export const actions: Actions = {
       provider: 'google',
       options: { redirectTo: `${url.origin}/auth/callback` },
     })
-    if (error) redirect(303, '/login?error=oauth_failed')
+    if (error) return fail(500, { error: 'OAuth failed. Try again.' })
     redirect(303, data.url)
   },
 
@@ -49,7 +54,7 @@ export const actions: Actions = {
     const email    = formData.get('email')?.toString().trim().toLowerCase() ?? ''
     const token    = formData.get('token')?.toString().trim() ?? ''
 
-    if (!email) return fail(400, { error: 'Missing email.' })
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(400, { error: 'Invalid email.' })
     if (!/^\d{6}$/.test(token)) return fail(400, { error: 'Code must be 6 digits.' })
 
     const { data, error } = await supabase.auth.verifyOtp({
@@ -62,12 +67,9 @@ export const actions: Actions = {
       return fail(400, { error: 'Invalid or expired code.' })
     }
 
-    // Promote any pending judge invites
-    if (data.user.email) {
-      await promoteInvites(data.user.email, data.user.id).catch((err) => {
-        console.error('[verifyOtp] promoteInvites error:', err)
-      })
-    }
+    await promoteInvites(email, data.user.id).catch((err) => {
+      console.error('[verifyOtp] promoteInvites error:', err)
+    })
 
     // Onboarding check
     const profile = await getProfile(supabase, data.user.id)
