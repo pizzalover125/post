@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit'
 import type { PageServerLoad, Actions } from './$types'
 import { getEvent, setEventStatus } from '$lib/server/db/events'
-import { getEventProjects, deleteProject } from '$lib/server/db/projects'
+import { getEventProjects, deleteProject, getProject } from '$lib/server/db/projects'
 import { getEventMembership } from '$lib/server/db/members'
 
 export const load: PageServerLoad = async ({ params, locals: { safeGetSession, supabase } }) => {
@@ -26,6 +26,9 @@ export const actions: Actions = {
     const { user } = await safeGetSession()
     if (!user) return fail(401, { error: 'Not authenticated' })
 
+    const event = await getEvent(supabase, params.id)
+    if (!event) return fail(404, { error: 'Event not found' })
+
     const membership = await getEventMembership(supabase, params.id, user.id)
     if (!membership || membership.role !== 'organizer') {
       return fail(403, { error: 'Not authorized' })
@@ -34,6 +37,11 @@ export const actions: Actions = {
     const formData = await request.formData()
     const projectId = formData.get('project_id')?.toString()
     if (!projectId) return fail(400, { error: 'Missing project_id' })
+
+    const project = await getProject(supabase, projectId)
+    if (!project || project.event_id !== params.id) {
+      return fail(400, { error: 'Project not found' })
+    }
 
     try {
       await deleteProject(supabase, projectId)
@@ -47,6 +55,9 @@ export const actions: Actions = {
   setStatus: async ({ params, request, locals: { safeGetSession, supabase } }) => {
     const { user } = await safeGetSession()
     if (!user) return fail(401, { error: 'Not authenticated' })
+
+    const event = await getEvent(supabase, params.id)
+    if (!event) return fail(404, { error: 'Event not found' })
 
     const membership = await getEventMembership(supabase, params.id, user.id)
     if (!membership || membership.role !== 'organizer') {
