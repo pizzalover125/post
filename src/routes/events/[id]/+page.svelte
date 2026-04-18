@@ -1,6 +1,9 @@
 <script lang="ts">
+  import { marked } from 'marked'
   import type { PageData } from './$types'
   let { data }: { data: PageData } = $props()
+
+  let descriptionHtml = $derived(data.event.description ? marked(data.event.description) as string : '')
 </script>
 
 <svelte:head><title>{data.event.name} — post</title></svelte:head>
@@ -12,8 +15,8 @@
       <span class="text-sm text-muted">{data.event.date}</span>
       <span class="badge {data.event.status === 'open' ? 'badge-open' : 'badge-closed'}">{data.event.status}</span>
     </div>
-    {#if data.event.description}
-      <p class="mt-4" style="font-size: 0.875rem; color: var(--text-muted); max-width: 36rem; line-height: 1.8;">{data.event.description}</p>
+    {#if descriptionHtml}
+      <div class="md-content mt-4" style="max-width: 36rem;">{@html descriptionHtml}</div>
     {/if}
   </div>
   <div class="shrink-0">

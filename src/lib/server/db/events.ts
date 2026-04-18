@@ -60,3 +60,12 @@ export async function setEventStatus(supabase: SupabaseClient, eventId: string, 
   const { error } = await supabase.from('events').update({ status }).eq('id', eventId)
   if (error) throw new Error(error.message)
 }
+
+export async function updateEvent(
+  supabase: SupabaseClient,
+  eventId: string,
+  updates: { name: string; description: string; date: string }
+) {
+  const { error } = await supabase.from('events').update(updates).eq('id', eventId)
+  if (error) throw new Error(error.message)
+}

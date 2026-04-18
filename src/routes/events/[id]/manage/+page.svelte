@@ -1,6 +1,21 @@
 <script lang="ts">
+  import { marked } from 'marked'
   import type { ActionData, PageData } from './$types'
+
   let { data, form }: { data: PageData; form: ActionData } = $props()
+
+  let editName = $state('')
+  let editDescription = $state('')
+  let editDate = $state('')
+  let showPreview = $state(false)
+
+  $effect(() => {
+    editName = data.event.name
+    editDescription = data.event.description
+    editDate = data.event.date
+  })
+
+  let previewHtml = $derived(editDescription ? marked(editDescription) as string : '')
 </script>
 
 <svelte:head><title>manage — {data.event.name}</title></svelte:head>
@@ -42,12 +57,72 @@
   </div>
 </div>
 
+<!-- Edit Event Details -->
+<div class="section-head" style="margin-bottom: var(--space-6);">
+  <span class="section-label">event details</span>
+</div>
+
+{#if form?.action === 'editEvent' && form?.error}
+  <div class="alert alert-error mb-6">{form.error}</div>
+{/if}
+{#if form?.action === 'editEvent' && form?.success}
+  <div class="alert alert-success mb-6">Event updated.</div>
+{/if}
+
+<form method="POST" action="?/editEvent" style="display: flex; flex-direction: column; gap: var(--space-5); margin-bottom: var(--space-12);">
+  <div class="field">
+    <label for="edit-name" class="label">Name</label>
+    <input id="edit-name" name="name" type="text" class="input" required bind:value={editName} />
+  </div>
+
+  <div class="field">
+    <label for="edit-date" class="label">Date</label>
+    <input id="edit-date" name="date" type="text" class="input" required bind:value={editDate} placeholder="e.g. April 20, 2026" />
+  </div>
+
+  <div class="field">
+    <div class="between mb-2" style="align-items: flex-end;">
+      <label for="edit-description" class="label" style="margin-bottom: 0;">Description</label>
+      <button
+        type="button"
+        class="btn-link text-xs"
+        onclick={() => showPreview = !showPreview}
+      >{showPreview ? 'edit' : 'preview'}</button>
+    </div>
+
+    {#if showPreview}
+      <div class="md-preview">
+        {#if previewHtml}
+          {@html previewHtml}
+        {:else}
+          <span style="color: var(--text-dim); font-style: italic;">Nothing to preview.</span>
+        {/if}
+      </div>
+    {:else}
+      <textarea
+        id="edit-description"
+        name="description"
+        class="input"
+        rows="8"
+        bind:value={editDescription}
+        placeholder="Supports **markdown**"
+      ></textarea>
+    {/if}
+    <p class="field-hint">Markdown supported — **bold**, *italic*, `code`, [links](url), etc.</p>
+  </div>
+
+  <div>
+    <button type="submit" class="btn btn-primary">save changes</button>
+  </div>
+</form>
+
+<!-- Submissions -->
 <div class="section-head">
   <span class="section-label">submissions</span>
   <span class="text-sm text-muted">{data.projects.length}</span>
 </div>
 
-{#if form?.error}
+{#if form?.action !== 'editEvent' && form?.error}
   <div class="alert alert-error mt-4 mb-2">{form.error}</div>
 {/if}
 

@@ -1,6 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit'
 import type { PageServerLoad, Actions } from './$types'
-import { getEvent, setEventStatus } from '$lib/server/db/events'
+import { getEvent, setEventStatus, updateEvent } from '$lib/server/db/events'
 import { getEventProjects, deleteProject, getProject } from '$lib/server/db/projects'
 import { getEventMembership } from '$lib/server/db/members'
 
@@ -49,6 +49,35 @@ export const actions: Actions = {
     }
 
     return { success: true }
+  },
+
+  editEvent: async ({ params, request, locals: { safeGetSession, supabase } }) => {
+    const { user } = await safeGetSession()
+    if (!user) redirect(303, '/login')
+
+    const event = await getEvent(supabase, params.id)
+    if (!event) return fail(404, { action: 'editEvent', error: 'Event not found' })
+
+    const membership = await getEventMembership(supabase, params.id, user.id)
+    if (!membership || membership.role !== 'organizer') {
+      return fail(403, { action: 'editEvent', error: 'Not authorized' })
+    }
+
+    const formData = await request.formData()
+    const name = formData.get('name')?.toString().trim()
+    const description = formData.get('description')?.toString().trim()
+    const date = formData.get('date')?.toString().trim()
+
+    if (!name) return fail(400, { action: 'editEvent', error: 'Name is required' })
+    if (!date) return fail(400, { action: 'editEvent', error: 'Date is required' })
+
+    try {
+      await updateEvent(supabase, params.id, { name, description: description ?? '', date })
+    } catch (e) {
+      return fail(500, { action: 'editEvent', error: 'Failed to update event' })
+    }
+
+    return { action: 'editEvent', success: true }
   },
 
   setStatus: async ({ params, request, locals: { safeGetSession, supabase } }) => {
