@@ -1,10 +1,17 @@
-import { redirect } from '@sveltejs/kit'
+import { redirect, fail } from '@sveltejs/kit'
 import type { Actions, PageServerLoad } from './$types'
+import { getProfile } from '$lib/server/db/profiles'
+import { promoteInvites } from '$lib/server/db/judges'
 
 export const load: PageServerLoad = async ({ locals: { safeGetSession }, url }) => {
   const { user } = await safeGetSession()
   if (user) redirect(303, '/dashboard')
-  return { error: url.searchParams.get('error') }
+
+  const step  = url.searchParams.get('step') ?? 'email'
+  const email = url.searchParams.get('email') ?? ''
+  const error = url.searchParams.get('error') ?? null
+
+  return { step, email, error }
 }
 
 export const actions: Actions = {
@@ -15,5 +22,59 @@ export const actions: Actions = {
     })
     if (error) redirect(303, '/login?error=oauth_failed')
     redirect(303, data.url)
+  },
+
+  sendOtp: async ({ request, locals: { supabase }, url }) => {
+    const formData = await request.formData()
+    const email    = formData.get('email')?.toString().trim().toLowerCase() ?? ''
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return fail(400, { error: 'Enter a valid email address.' })
+    }
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: true },
+    })
+
+    if (error) {
+      return fail(500, { error: 'Failed to send code. Try again.' })
+    }
+
+    redirect(303, `/login?step=verify&email=${encodeURIComponent(email)}`)
+  },
+
+  verifyOtp: async ({ request, locals: { supabase } }) => {
+    const formData = await request.formData()
+    const email    = formData.get('email')?.toString().trim().toLowerCase() ?? ''
+    const token    = formData.get('token')?.toString().trim() ?? ''
+
+    if (!email) return fail(400, { error: 'Missing email.' })
+    if (!/^\d{6}$/.test(token)) return fail(400, { error: 'Code must be 6 digits.' })
+
+    const { data, error } = await supabase.auth.verifyOtp({
+      email,
+      token,
+      type: 'email',
+    })
+
+    if (error || !data.user) {
+      return fail(400, { error: 'Invalid or expired code.' })
+    }
+
+    // Promote any pending judge invites
+    if (data.user.email) {
+      await promoteInvites(data.user.email, data.user.id).catch((err) => {
+        console.error('[verifyOtp] promoteInvites error:', err)
+      })
+    }
+
+    // Onboarding check
+    const profile = await getProfile(supabase, data.user.id)
+    if (profile && !profile.is_onboarded) {
+      redirect(303, '/onboarding')
+    }
+
+    redirect(303, '/dashboard')
   },
 }
