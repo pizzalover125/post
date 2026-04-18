@@ -9,8 +9,8 @@
   --border-strong:rgba(255,255,255,0.25);
 
   --text:         #f0f0f0;
-  --text-muted:   #555;
-  --text-dim:     #2e2e2e;
+  --text-muted:   #888;
+  --text-dim:     #444;
 
   --error:        #ff4040;
   --success:      #2ecc71;
