@@ -48,9 +48,9 @@ CREATE TABLE IF NOT EXISTS scores (
 );
 
 -- ─── 4. Indexes ──────────────────────────────────────────────────────────────
-CREATE INDEX IF NOT EXISTS ON judge_categories (event_id);
-CREATE INDEX IF NOT EXISTS ON scores (project_id);
-CREATE INDEX IF NOT EXISTS ON scores (judge_id);
+CREATE INDEX IF NOT EXISTS idx_judge_categories_event_id ON judge_categories (event_id);
+CREATE INDEX IF NOT EXISTS idx_scores_project_id ON scores (project_id);
+CREATE INDEX IF NOT EXISTS idx_scores_judge_id ON scores (judge_id);
 
 -- ─── 5. RLS ──────────────────────────────────────────────────────────────────
 ALTER TABLE judge_invites   ENABLE ROW LEVEL SECURITY;
