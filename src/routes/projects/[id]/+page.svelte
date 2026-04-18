@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { PageData } from './$types'
-
   let { data }: { data: PageData } = $props()
 
   function getVideoEmbed(url: string): string | null {
@@ -14,57 +13,67 @@
   const embedUrl = $derived(getVideoEmbed(data.project.video_url))
 </script>
 
-<svelte:head><title>{data.project.name} — Post</title></svelte:head>
+<svelte:head><title>{data.project.name} — post</title></svelte:head>
 
-<div class="mb-2">
-  <a href="/events/{data.event?.id}" class="text-sm text-muted">← {data.event?.name}</a>
-</div>
+<p class="text-sm text-muted mb-8">
+  <a href="/events/{data.event?.id}">{data.event?.name}</a>
+  <span style="margin-inline: var(--space-2); color: var(--text-dim);">/</span>
+  {data.project.name}
+</p>
 
-<div style="display: grid; grid-template-columns: 1fr; gap: var(--space-8); margin-top: var(--space-6);">
-  <!-- Video embed or link -->
-  {#if embedUrl}
-    <div style="aspect-ratio: 16/9; border-radius: var(--radius-lg); overflow: hidden; background: var(--text);">
-      <iframe
-        src={embedUrl}
-        title="Demo video"
-        frameborder="0"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowfullscreen
-        style="width: 100%; height: 100%;"
-      ></iframe>
-    </div>
-  {/if}
+{#if embedUrl}
+  <div style="aspect-ratio: 16/9; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: var(--space-10);">
+    <iframe
+      src={embedUrl}
+      title="Demo video"
+      frameborder="0"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen
+      style="width: 100%; height: 100%;"
+    ></iframe>
+  </div>
+{/if}
 
+<div style="display: grid; grid-template-columns: 1fr 18rem; gap: var(--space-12); align-items: start;">
   <div>
-    <h1 class="mb-4">{data.project.name}</h1>
+    <h1 class="mb-6">{data.project.name}</h1>
+    <p style="font-size: 0.9375rem; color: var(--text-muted); line-height: 1.9; white-space: pre-wrap;">{data.project.description}</p>
+  </div>
 
-    <div class="cluster mb-6">
-      {#if !embedUrl}
-        <a href={data.project.video_url} target="_blank" rel="noopener" class="btn btn-primary">Watch demo</a>
-      {/if}
-      {#if data.project.github_url}
-        <a href={data.project.github_url} target="_blank" rel="noopener" class="btn btn-secondary">
-          GitHub
-        </a>
-      {/if}
-      {#if data.project.demo_url}
-        <a href={data.project.demo_url} target="_blank" rel="noopener" class="btn btn-secondary">
-          Live demo ↗
-        </a>
-      {/if}
+  <div style="border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;">
+    <div style="padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--border);">
+      <p class="section-label mb-3">links</p>
+      <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+        {#if !embedUrl}
+          <a href={data.project.video_url} target="_blank" rel="noopener" class="text-sm" style="color: var(--text);">
+            ↗ demo video
+          </a>
+        {/if}
+        {#if data.project.github_url}
+          <a href={data.project.github_url} target="_blank" rel="noopener" class="text-sm" style="color: var(--text);">
+            ↗ github
+          </a>
+        {/if}
+        {#if data.project.demo_url}
+          <a href={data.project.demo_url} target="_blank" rel="noopener" class="text-sm" style="color: var(--text);">
+            ↗ live demo
+          </a>
+        {/if}
+      </div>
     </div>
 
-    <p class="text-muted mb-8" style="white-space: pre-wrap; line-height: 1.8;">{data.project.description}</p>
-
-    <div class="card" style="padding: var(--space-4) var(--space-6);">
-      <h2 class="mb-4" style="font-size: var(--text-base);">Team</h2>
-      <div class="cluster">
+    <div style="padding: var(--space-4) var(--space-5);">
+      <p class="section-label mb-3">team</p>
+      <div style="display: flex; flex-direction: column; gap: var(--space-2);">
         {#if data.submitter}
-          <span class="badge badge-success">{data.submitter.username} <span style="margin-left: var(--space-1); opacity: 0.7;">lead</span></span>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="text-sm" style="color: var(--text);">{data.submitter.username}</span>
+            <span class="badge">lead</span>
+          </div>
         {/if}
         {#each data.teamMembers as member}
           {#if member.id !== data.project.submitted_by}
-            <span class="badge">{member.username}</span>
+            <span class="text-sm text-muted">{member.username}</span>
           {/if}
         {/each}
       </div>

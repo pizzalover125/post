@@ -2,19 +2,24 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Profile } from '$lib/types'
 
 export async function getProfile(supabase: SupabaseClient, id: string): Promise<Profile | null> {
-  const { data } = await supabase.from('profiles').select('*').eq('id', id).single()
+  const { data } = await supabase.from('profiles').select('*').eq('id', id).maybeSingle()
   return data
 }
 
-export async function searchProfilesByUsername(
+export async function updateProfile(
   supabase: SupabaseClient,
-  query: string,
-  limit = 10
-): Promise<Profile[]> {
-  const { data } = await supabase
+  id: string,
+  updates: Partial<Omit<Profile, 'id' | 'created_at'>>
+) {
+  const { error } = await supabase.from('profiles').update(updates).eq('id', id)
+  if (error) throw new Error(error.message)
+}
+
+export async function isUsernameAvailable(supabase: SupabaseClient, username: string): Promise<boolean> {
+  const { count } = await supabase
     .from('profiles')
-    .select('*')
-    .ilike('username', `%${query}%`)
-    .limit(limit)
-  return data ?? []
+    .select('*', { count: 'exact', head: true })
+    .eq('username', username.toLowerCase())
+  
+  return count === 0
 }
