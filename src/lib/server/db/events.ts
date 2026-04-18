@@ -1,20 +1,23 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Event } from '$lib/types'
+import type { Event, EventStatus } from '$lib/types'
 
 export async function getEvent(supabase: SupabaseClient, id: string): Promise<Event | null> {
   const { data } = await supabase.from('events').select('*').eq('id', id).single()
   return data
 }
 
-export async function getEventByJoinCode(supabase: SupabaseClient, joinCode: string): Promise<Event | null> {
+export async function getEventByJoinCode(
+  supabase: SupabaseClient,
+  joinCode: string
+): Promise<Event | null> {
   const { data } = await supabase.from('events').select('*').eq('join_code', joinCode).single()
   return data
 }
 
-export async function getUserEvents(supabase: SupabaseClient, userId: string): Promise<{
-  asOrganizer: Event[]
-  asAttendee: Event[]
-}> {
+export async function getUserEvents(
+  supabase: SupabaseClient,
+  userId: string
+): Promise<{ asOrganizer: Event[]; asAttendee: Event[]; asJudge: Event[] }> {
   const { data: memberships } = await supabase
     .from('event_members')
     .select('event_id, role, events(*)')
@@ -22,19 +25,27 @@ export async function getUserEvents(supabase: SupabaseClient, userId: string): P
 
   const asOrganizer: Event[] = []
   const asAttendee: Event[] = []
+  const asJudge: Event[] = []
 
   for (const m of memberships ?? []) {
     const event = (m as any).events as Event
     if (m.role === 'organizer') asOrganizer.push(event)
+    else if (m.role === 'judge') asJudge.push(event)
     else asAttendee.push(event)
   }
 
-  return { asOrganizer, asAttendee }
+  return { asOrganizer, asAttendee, asJudge }
 }
 
 export async function createEvent(
   supabase: SupabaseClient,
-  params: { organizerId: string; name: string; description: string; date: string; joinCode: string }
+  params: {
+    organizerId: string
+    name: string
+    description: string
+    date: string
+    joinCode: string
+  }
 ): Promise<Event> {
   const { data, error } = await supabase
     .from('events')
@@ -52,11 +63,21 @@ export async function createEvent(
   return data
 }
 
-export async function addOrganizerToEvent(supabase: SupabaseClient, eventId: string, userId: string) {
-  await supabase.from('event_members').insert({ event_id: eventId, user_id: userId, role: 'organizer' })
+export async function addOrganizerToEvent(
+  supabase: SupabaseClient,
+  eventId: string,
+  userId: string
+) {
+  await supabase
+    .from('event_members')
+    .insert({ event_id: eventId, user_id: userId, role: 'organizer' })
 }
 
-export async function setEventStatus(supabase: SupabaseClient, eventId: string, status: 'open' | 'closed') {
+export async function setEventStatus(
+  supabase: SupabaseClient,
+  eventId: string,
+  status: EventStatus
+) {
   const { error } = await supabase.from('events').update({ status }).eq('id', eventId)
   if (error) throw new Error(error.message)
 }
