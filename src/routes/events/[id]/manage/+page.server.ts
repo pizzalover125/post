@@ -1,0 +1,72 @@
+import { error, fail, redirect } from '@sveltejs/kit'
+import type { PageServerLoad, Actions } from './$types'
+import { getEvent, setEventStatus } from '$lib/server/db/events'
+import { getEventProjects, deleteProject } from '$lib/server/db/projects'
+import { getEventMembership } from '$lib/server/db/members'
+
+export const load: PageServerLoad = async ({ params, locals: { safeGetSession, supabase } }) => {
+  const { user } = await safeGetSession()
+  if (!user) redirect(303, '/login')
+
+  const event = await getEvent(supabase, params.id)
+  if (!event) error(404, 'Event not found')
+
+  const membership = await getEventMembership(supabase, params.id, user.id)
+  if (!membership || membership.role !== 'organizer') {
+    error(403, 'Not authorized')
+  }
+
+  const projects = await getEventProjects(supabase, params.id)
+
+  return { event, projects }
+}
+
+export const actions: Actions = {
+  deleteProject: async ({ params, request, locals: { safeGetSession, supabase } }) => {
+    const { user } = await safeGetSession()
+    if (!user) return fail(401, { error: 'Not authenticated' })
+
+    const membership = await getEventMembership(supabase, params.id, user.id)
+    if (!membership || membership.role !== 'organizer') {
+      return fail(403, { error: 'Not authorized' })
+    }
+
+    const formData = await request.formData()
+    const projectId = formData.get('project_id')?.toString()
+    if (!projectId) return fail(400, { error: 'Missing project_id' })
+
+    try {
+      await deleteProject(supabase, projectId)
+    } catch (e) {
+      return fail(500, { error: 'Failed to delete project' })
+    }
+
+    return { success: true }
+  },
+
+  setStatus: async ({ params, request, locals: { safeGetSession, supabase } }) => {
+    const { user } = await safeGetSession()
+    if (!user) return fail(401, { error: 'Not authenticated' })
+
+    const membership = await getEventMembership(supabase, params.id, user.id)
+    if (!membership || membership.role !== 'organizer') {
+      return fail(403, { error: 'Not authorized' })
+    }
+
+    const formData = await request.formData()
+    const action = formData.get('action')?.toString()
+    if (action !== 'open' && action !== 'close') {
+      return fail(400, { error: 'Invalid action' })
+    }
+
+    const status = action === 'close' ? 'closed' : 'open'
+
+    try {
+      await setEventStatus(supabase, params.id, status)
+    } catch (e) {
+      return fail(500, { error: 'Failed to update event status' })
+    }
+
+    return { success: true }
+  },
+}
