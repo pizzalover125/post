@@ -55,7 +55,7 @@
     </p>
 
     {#if data.error || form?.error}
-      <div class="alert alert-error mb-6">{form?.error ?? 'Authentication failed. Please try again.'}</div>
+      <div class="alert alert-error mb-6">{data.error ?? form?.error}</div>
     {/if}
 
     <form method="POST" action="?/sendOtp" style="display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-6);">
