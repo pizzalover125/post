@@ -24,7 +24,7 @@ export const load: PageServerLoad = async ({ params, locals: { safeGetSession, s
 export const actions: Actions = {
   deleteProject: async ({ params, request, locals: { safeGetSession, supabase } }) => {
     const { user } = await safeGetSession()
-    if (!user) return fail(401, { error: 'Not authenticated' })
+    if (!user) redirect(303, '/login')
 
     const event = await getEvent(supabase, params.id)
     if (!event) return fail(404, { error: 'Event not found' })
@@ -39,9 +39,8 @@ export const actions: Actions = {
     if (!projectId) return fail(400, { error: 'Missing project_id' })
 
     const project = await getProject(supabase, projectId)
-    if (!project || project.event_id !== params.id) {
-      return fail(400, { error: 'Project not found' })
-    }
+    if (!project) return fail(404, { error: 'Project not found' })
+    if (project.event_id !== params.id) return fail(400, { error: 'Project not found in this event' })
 
     try {
       await deleteProject(supabase, projectId)
@@ -54,7 +53,7 @@ export const actions: Actions = {
 
   setStatus: async ({ params, request, locals: { safeGetSession, supabase } }) => {
     const { user } = await safeGetSession()
-    if (!user) return fail(401, { error: 'Not authenticated' })
+    if (!user) redirect(303, '/login')
 
     const event = await getEvent(supabase, params.id)
     if (!event) return fail(404, { error: 'Event not found' })
