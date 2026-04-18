@@ -28,7 +28,7 @@ export const actions: Actions = {
       return fail(400, { error: 'Username must be 3-20 characters and contain only letters, numbers, and underscores' })
     }
 
-    const available = await isUsernameAvailable(supabase, username)
+    const available = await isUsernameAvailable(supabase, username, user.id)
     if (!available) {
       return fail(400, { error: 'Username is already taken' })
     }

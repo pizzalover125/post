@@ -15,11 +15,18 @@ export async function updateProfile(
   if (error) throw new Error(error.message)
 }
 
-export async function isUsernameAvailable(supabase: SupabaseClient, username: string): Promise<boolean> {
-  const { count } = await supabase
+export async function isUsernameAvailable(
+  supabase: SupabaseClient,
+  username: string,
+  excludeUserId?: string
+): Promise<boolean> {
+  let query = supabase
     .from('profiles')
     .select('*', { count: 'exact', head: true })
     .eq('username', username.toLowerCase())
-  
-  return count === 0
+
+  if (excludeUserId) query = query.neq('id', excludeUserId)
+
+  const { count } = await query
+  return (count ?? 1) === 0
 }
