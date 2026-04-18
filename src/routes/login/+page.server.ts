@@ -3,8 +3,8 @@ import type { Actions, PageServerLoad } from './$types'
 import { getProfile } from '$lib/server/db/profiles'
 import { promoteInvites } from '$lib/server/db/judges'
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const VALID_STEPS = new Set(['email', 'verify'])
-const VALID_ERRORS = new Set(['oauth_failed'])
 
 export const load: PageServerLoad = async ({ locals: { safeGetSession }, url }) => {
   const { user } = await safeGetSession()
@@ -12,9 +12,9 @@ export const load: PageServerLoad = async ({ locals: { safeGetSession }, url }) 
 
   const rawStep  = url.searchParams.get('step') ?? 'email'
   const step     = VALID_STEPS.has(rawStep) ? rawStep : 'email'
-  const email    = url.searchParams.get('email') ?? ''
-  const rawError = url.searchParams.get('error') ?? null
-  const error    = rawError && VALID_ERRORS.has(rawError) ? rawError : null
+  const rawEmail = url.searchParams.get('email') ?? ''
+  const email    = EMAIL_RE.test(rawEmail) ? rawEmail : ''
+  const error    = url.searchParams.get('error') === 'oauth_failed' ? 'oauth_failed' : null
 
   return { step, email, error }
 }
@@ -29,11 +29,11 @@ export const actions: Actions = {
     redirect(303, data.url)
   },
 
-  sendOtp: async ({ request, locals: { supabase }, url }) => {
+  sendOtp: async ({ request, locals: { supabase } }) => {
     const formData = await request.formData()
     const email    = formData.get('email')?.toString().trim().toLowerCase() ?? ''
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!email || !EMAIL_RE.test(email)) {
       return fail(400, { error: 'Enter a valid email address.' })
     }
 
@@ -49,13 +49,18 @@ export const actions: Actions = {
     redirect(303, `/login?step=verify&email=${encodeURIComponent(email)}`)
   },
 
+  // Requires Supabase project configured for OTP (not magic link) email auth
   verifyOtp: async ({ request, locals: { supabase } }) => {
     const formData = await request.formData()
     const email    = formData.get('email')?.toString().trim().toLowerCase() ?? ''
     const token    = formData.get('token')?.toString().trim() ?? ''
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail(400, { error: 'Invalid email.' })
-    if (!/^\d{6}$/.test(token)) return fail(400, { error: 'Code must be 6 digits.' })
+    if (!email || !EMAIL_RE.test(email)) {
+      return fail(400, { error: 'Invalid email.' })
+    }
+    if (!/^\d{6}$/.test(token)) {
+      return fail(400, { error: 'Code must be 6 digits.' })
+    }
 
     const { data, error } = await supabase.auth.verifyOtp({
       email,
@@ -68,12 +73,11 @@ export const actions: Actions = {
     }
 
     await promoteInvites(email, data.user.id).catch((err) => {
-      console.error('[verifyOtp] promoteInvites error:', err)
+      console.error('[verifyOtp] promoteInvites error for user', data.user!.id, err)
     })
 
-    // Onboarding check
-    const profile = await getProfile(supabase, data.user.id)
-    if (profile && !profile.is_onboarded) {
+    const profile = await getProfile(supabase, data.user.id).catch(() => null)
+    if (!profile || !profile.is_onboarded) {
       redirect(303, '/onboarding')
     }
 
