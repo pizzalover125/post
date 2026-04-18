@@ -27,7 +27,7 @@ Extends the existing `/login` route. Two new server actions (`sendOtp`, `verifyO
 - Email shown read-only above the input so user knows where code was sent.
 - "← back" link clears params and returns to step 1.
 - On submit → `verifyOtp` action → `supabase.auth.verifyOtp({ email, token, type: 'email' })`.
-- On success → Supabase sets session cookies → redirect to `/auth/callback?next=/dashboard` (reuses existing callback which handles onboarding check and `promoteInvites`).
+- On success → Supabase sets session cookies directly in the server action → call `promoteInvites(user.email, user.id)` → check `profile.is_onboarded` → redirect to `/onboarding` or `/dashboard`.
 - On error (wrong/expired code) → show inline error, stay on step 2.
 
 ---
@@ -54,5 +54,5 @@ Extends the existing `/login` route. Two new server actions (`sendOtp`, `verifyO
 
 - `shouldCreateUser: true` — new users get an account created on first OTP send; existing users just get a code.
 - No new DB migration needed — Supabase manages OTP tokens internally.
-- The existing auth callback (`/auth/callback`) is reused unchanged; `verifyOtp` success sets the session and redirects there.
+- After successful `verifyOtp`, the session is already set; `promoteInvites` and onboarding check are done inline in the action (same logic as `/auth/callback`).
 - Google OAuth stays on step 1 as an alternative option.
