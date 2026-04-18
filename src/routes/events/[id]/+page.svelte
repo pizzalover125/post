@@ -4,55 +4,66 @@
   let { data }: { data: PageData } = $props()
 </script>
 
-<svelte:head><title>{data.event.name} — HackSubmit</title></svelte:head>
+<svelte:head><title>{data.event.name} — Post</title></svelte:head>
 
-<div class="mb-8">
-  <div class="flex items-start justify-between">
-    <div>
-      <h1 class="text-3xl font-bold mb-2">{data.event.name}</h1>
-      <p class="text-gray-500 text-sm mb-3">{data.event.date} · {data.event.status}</p>
-      <p class="text-gray-700">{data.event.description}</p>
+<div class="page-header mb-12">
+  <div>
+    <p class="text-sm text-muted mb-2">
+      <a href="/" class="hover-link">Post</a>
+      <span style="margin-inline: var(--space-1);">/</span>
+      {data.event.name}
+    </p>
+    <h1 class="mb-3">{data.event.name}</h1>
+    <div class="cluster mb-4">
+      <span class="text-sm text-muted">{data.event.date}</span>
+      <span class="badge {data.event.status === 'open' ? 'badge-success' : ''}">{data.event.status}</span>
     </div>
+    <p class="text-muted" style="max-width: 40rem; line-height: 1.7;">{data.event.description}</p>
+  </div>
+  <div class="flex-shrink-0">
     {#if data.membership?.role === 'attendee'}
-      <a
-        href="/events/{data.event.id}/submit"
-        class="ml-4 bg-black text-white px-4 py-2 rounded text-sm font-medium hover:bg-gray-800 shrink-0"
-      >
-        Submit project
-      </a>
+      <a href="/events/{data.event.id}/submit" class="btn btn-primary">Submit project</a>
     {:else if !data.membership}
-      <a
-        href="/join"
-        class="ml-4 border px-4 py-2 rounded text-sm font-medium hover:bg-gray-50 shrink-0"
-      >
-        Join event
-      </a>
+      <a href="/join" class="btn btn-secondary">Join event</a>
     {/if}
   </div>
 </div>
 
-<h2 class="text-xl font-semibold mb-4">
-  Projects ({data.projects.length})
-</h2>
+<section>
+  <div class="between mb-6">
+    <h2>Projects <span class="text-muted" style="font-weight: 400; font-size: var(--text-base);">({data.projects.length})</span></h2>
+  </div>
 
-{#if data.projects.length === 0}
-  <p class="text-gray-400">No projects submitted yet.</p>
-{:else}
-  <ul class="grid gap-4 sm:grid-cols-2">
-    {#each data.projects as project}
-      <li class="border rounded p-4">
-        <a href="/projects/{project.id}" class="font-medium hover:underline">{project.name}</a>
-        <p class="text-sm text-gray-500 mt-1 line-clamp-2">{project.description}</p>
-        <div class="flex gap-3 mt-3">
-          {#if project.github_url}
-            <a href={project.github_url} target="_blank" rel="noopener" class="text-xs text-gray-500 hover:underline">GitHub</a>
-          {/if}
-          {#if project.demo_url}
-            <a href={project.demo_url} target="_blank" rel="noopener" class="text-xs text-gray-500 hover:underline">Demo</a>
-          {/if}
-          <a href={project.video_url} target="_blank" rel="noopener" class="text-xs text-gray-500 hover:underline">Video</a>
-        </div>
-      </li>
-    {/each}
-  </ul>
-{/if}
+  {#if data.projects.length === 0}
+    <div class="empty-state">
+      <p style="margin-bottom: var(--space-2);">No projects submitted yet.</p>
+      {#if data.membership?.role === 'attendee'}
+        <a href="/events/{data.event.id}/submit" class="text-sm" style="color: var(--accent);">Be the first to submit →</a>
+      {/if}
+    </div>
+  {:else}
+    <div class="grid-auto-md">
+      {#each data.projects as project}
+        <a href="/projects/{project.id}" class="card" style="display: flex; flex-direction: column; justify-content: space-between; text-decoration: none;">
+          <div>
+            <h3 class="mb-2" style="font-size: var(--text-base);">{project.name}</h3>
+            <p class="text-sm text-muted mb-4" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.6;">
+              {project.description}
+            </p>
+          </div>
+          <div class="between">
+            <span class="text-xs text-muted">by {project.submitted_by_username}</span>
+            <div class="cluster" style="--cluster-gap: var(--space-2);">
+              {#if project.github_url}
+                <span class="badge">GitHub</span>
+              {/if}
+              {#if project.demo_url}
+                <span class="badge">Demo</span>
+              {/if}
+            </div>
+          </div>
+        </a>
+      {/each}
+    </div>
+  {/if}
+</section>

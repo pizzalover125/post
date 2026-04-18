@@ -6,20 +6,24 @@
   let { data, children }: { data: LayoutData; children: Snippet } = $props()
 </script>
 
-<nav class="border-b px-6 py-3 flex items-center justify-between">
-  <a href="/" class="font-semibold text-lg">HackSubmit</a>
-  <div class="flex gap-4 items-center">
-    {#if data.user}
-      <a href="/dashboard" class="text-sm">Dashboard</a>
-      <form method="POST" action="/logout">
-        <button type="submit" class="text-sm text-gray-500">Sign out</button>
-      </form>
-    {:else}
-      <a href="/login" class="text-sm">Sign in</a>
-    {/if}
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a href="/" class="nav-logo">Post</a>
+    <div class="cluster">
+      {#if data.user}
+        <a href="/join" class="text-sm text-muted">Join event</a>
+        <a href="/dashboard" class="text-sm">Dashboard</a>
+        <form method="POST" action="/logout">
+          <button type="submit" class="btn btn-ghost">Sign out</button>
+        </form>
+      {:else}
+        <a href="/join" class="text-sm text-muted">Join event</a>
+        <a href="/login" class="btn btn-primary" style="padding: var(--space-1) var(--space-3);">Sign in</a>
+      {/if}
+    </div>
   </div>
 </nav>
 
-<main class="max-w-4xl mx-auto px-6 py-8">
+<main class="container mt-8">
   {@render children()}
 </main>

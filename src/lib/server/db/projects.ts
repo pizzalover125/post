@@ -1,18 +1,22 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Project } from '$lib/types'
+import type { Project, ProjectWithSubmitter } from '$lib/types'
 
 export async function getProject(supabase: SupabaseClient, id: string): Promise<Project | null> {
   const { data } = await supabase.from('projects').select('*').eq('id', id).single()
   return data
 }
 
-export async function getEventProjects(supabase: SupabaseClient, eventId: string): Promise<Project[]> {
+export async function getEventProjects(supabase: SupabaseClient, eventId: string): Promise<ProjectWithSubmitter[]> {
   const { data } = await supabase
     .from('projects')
-    .select('*')
+    .select('*, submitter:profiles!submitted_by(username)')
     .eq('event_id', eventId)
     .order('created_at', { ascending: false })
-  return data ?? []
+  return (data ?? []).map((row: any) => ({
+    ...row,
+    submitted_by_username: row.submitter?.username ?? '',
+    submitter: undefined,
+  }))
 }
 
 export async function getAttendeeProject(

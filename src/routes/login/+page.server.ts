@@ -16,12 +16,4 @@ export const actions: Actions = {
     if (error) redirect(303, '/login?error=oauth_failed')
     redirect(303, data.url)
   },
-  github: async ({ locals: { supabase }, url }) => {
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: 'github',
-      options: { redirectTo: `${url.origin}/auth/callback` },
-    })
-    if (error) redirect(303, '/login?error=oauth_failed')
-    redirect(303, data.url)
-  },
 }

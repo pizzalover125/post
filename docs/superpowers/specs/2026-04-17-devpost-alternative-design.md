@@ -1,4 +1,4 @@
-# Devpost Alternative — Design Spec
+# Post — Design Spec
 
 **Date:** 2026-04-17
 **Stack:** SvelteKit + Supabase (Postgres + Auth)
@@ -8,7 +8,7 @@
 
 ## Overview
 
-Minimalist open-source SaaS alternative to Devpost. Supports hackathon organizers creating events and attendees submitting projects. No judging/voting in v1 — submission and browsing only.
+Minimalist open-source SaaS platform for hackathon organizers creating events and attendees submitting projects. No judging/voting in v1 — submission and browsing only.
 
 ---
 
@@ -20,7 +20,7 @@ SvelteKit fullstack. All data fetching and mutations via server `load` functions
 Browser → SvelteKit server (load/actions) → Supabase (Auth + Postgres)
 ```
 
-Auth: Supabase OAuth (Google + GitHub). `hooks.server.ts` reads session cookie on every request and injects `locals.user`. Protected routes redirect to `/login` if no session.
+Auth: Supabase OAuth (Google). `hooks.server.ts` reads session cookie on every request and injects `locals.user`. Protected routes redirect to `/login` if no session.
 
 ---
 
@@ -87,7 +87,7 @@ project_members (
 | Route | Access | Description |
 |---|---|---|
 | `/` | Public | Landing page |
-| `/login` | Public | OAuth login (Google + GitHub) |
+| `/login` | Public | OAuth login (Google) |
 | `/dashboard` | Authenticated | User's events (organizer + attendee) |
 | `/events/new` | Authenticated | Create event form |
 | `/events/[id]` | Public | Project gallery for event |

@@ -39,3 +39,7 @@ export interface ProjectMember {
   project_id: string
   user_id: string
 }
+
+export interface ProjectWithSubmitter extends Project {
+  submitted_by_username: string
+}
