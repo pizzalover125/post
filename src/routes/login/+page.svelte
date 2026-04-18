@@ -1,4 +1,3 @@
-<!-- src/routes/login/+page.svelte -->
 <script lang="ts">
   import type { ActionData, PageData } from './$types'
   let { data, form }: { data: PageData; form: ActionData } = $props()
@@ -8,57 +7,27 @@
 
 <div style="max-width: 22rem; margin-top: var(--space-20);">
 
-  {#if data.step === 'verify'}
-    <!-- ─── Step 2: enter code ─── -->
+  {#if data.step === 'sent'}
     <h1 class="mb-2">check your email</h1>
-    <p class="mb-8" style="color: var(--text-muted); font-size: 0.875rem;">
-      We sent a 6-digit code to <strong style="color: var(--text);">{data.email}</strong>.
+    <p style="color: var(--text-muted); font-size: 0.875rem; line-height: 1.6;">
+      We sent a sign-in link to <strong style="color: var(--text);">{data.email}</strong>.
+      Click the link in the email to sign in.
     </p>
-
-    {#if form?.error}
-      <div class="alert alert-error mb-6">{form.error}</div>
-    {/if}
-
-    <form method="POST" action="?/verifyOtp" style="display: flex; flex-direction: column; gap: var(--space-4);">
-      <input type="hidden" name="email" value={data.email} />
-      <div class="field">
-        <label for="token" class="label">6-digit code</label>
-        <input
-          id="token"
-          name="token"
-          type="text"
-          inputmode="numeric"
-          autocomplete="one-time-code"
-          pattern="[0-9]{6}"
-          maxlength="6"
-          class="input"
-          placeholder="000000"
-          required
-          autofocus
-          style="letter-spacing: 0.3em; font-family: var(--font-mono); font-size: 1.25rem;"
-        />
-      </div>
-      <button type="submit" class="btn btn-primary w-full" style="padding: var(--space-3); justify-content: center;">
-        verify
-      </button>
-    </form>
-
     <p class="mt-6 text-sm text-muted">
       Wrong email? <a href="/login" style="color: var(--text); text-decoration: underline; text-underline-offset: 3px;">← start over</a>
     </p>
 
   {:else}
-    <!-- ─── Step 1: enter email ─── -->
     <h1 class="mb-2">sign in</h1>
     <p class="mb-8" style="color: var(--text-muted); font-size: 0.875rem;">
-      Enter your email to receive a sign-in code.
+      Enter your email to receive a sign-in link.
     </p>
 
     {#if data.error || form?.error}
       <div class="alert alert-error mb-6">{data.error ?? form?.error}</div>
     {/if}
 
-    <form method="POST" action="?/sendOtp" style="display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-6);">
+    <form method="POST" action="?/sendLink" style="display: flex; flex-direction: column; gap: var(--space-4); margin-bottom: var(--space-6);">
       <div class="field">
         <label for="email" class="label">Email</label>
         <input
@@ -73,7 +42,7 @@
         />
       </div>
       <button type="submit" class="btn btn-primary w-full" style="padding: var(--space-3); justify-content: center;">
-        send code
+        send link
       </button>
     </form>
 
