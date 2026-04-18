@@ -25,7 +25,7 @@ export const actions: Actions = {
       provider: 'google',
       options: { redirectTo: `${url.origin}/auth/callback` },
     })
-    if (error) return fail(500, { error: 'OAuth failed. Try again.' })
+    if (error || !data.url) return fail(500, { error: 'OAuth failed. Try again.' })
     redirect(303, data.url)
   },
 
