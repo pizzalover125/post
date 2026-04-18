@@ -90,3 +90,8 @@ export async function updateEvent(
   const { error } = await supabase.from('events').update(updates).eq('id', eventId)
   if (error) throw new Error(error.message)
 }
+
+export async function deleteEvent(supabase: SupabaseClient, eventId: string) {
+  const { error } = await supabase.from('events').delete().eq('id', eventId)
+  if (error) throw new Error(error.message)
+}

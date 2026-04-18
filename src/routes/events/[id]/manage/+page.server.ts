@@ -1,6 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit'
 import type { PageServerLoad, Actions } from './$types'
-import { getEvent, setEventStatus, updateEvent } from '$lib/server/db/events'
+import { getEvent, setEventStatus, updateEvent, deleteEvent } from '$lib/server/db/events'
 import { getEventProjects, deleteProject, getProject } from '$lib/server/db/projects'
 import { getEventMembership } from '$lib/server/db/members'
 import {
@@ -269,5 +269,28 @@ export const actions: Actions = {
     }
 
     return { action: 'moveCategory', success: true }
+  },
+
+  deleteEvent: async ({ params, request, locals: { safeGetSession, supabase } }) => {
+    const { user } = await safeGetSession()
+    if (!user) redirect(303, '/login')
+
+    const { event, fail: authFail } = await requireOrganizer(supabase, params, user.id)
+    if (authFail) return authFail
+
+    const formData    = await request.formData()
+    const confirmation = formData.get('confirmation')?.toString().trim()
+
+    if (confirmation !== event!.name) {
+      return fail(400, { action: 'deleteEvent', error: 'Event name does not match.' })
+    }
+
+    try {
+      await deleteEvent(supabase, params.id)
+    } catch {
+      return fail(500, { action: 'deleteEvent', error: 'Failed to delete event.' })
+    }
+
+    redirect(303, '/dashboard')
   },
 }

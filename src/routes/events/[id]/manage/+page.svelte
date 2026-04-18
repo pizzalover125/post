@@ -274,6 +274,40 @@
   <div><button type="submit" class="btn btn-primary">save changes</button></div>
 </form>
 
+<!-- ─── Danger Zone ────────────────────────────────────────────────────────── -->
+<div class="section-head" style="margin-bottom: var(--space-6); margin-top: var(--space-4);">
+  <span class="section-label" style="color: var(--error);">danger zone</span>
+</div>
+
+<div style="border: 1px solid var(--error); border-radius: var(--radius); padding: var(--space-6); margin-bottom: var(--space-12);">
+  <p class="text-sm mb-1" style="font-weight: 500;">Delete this event</p>
+  <p class="text-sm text-muted mb-5">This will permanently delete the event, all submissions, scores, and judging data. This cannot be undone.</p>
+
+  {#if form?.action === 'deleteEvent' && form?.error}
+    <div class="alert alert-error mb-4">{(form as any).error}</div>
+  {/if}
+
+  <form method="POST" action="?/deleteEvent" style="display: flex; flex-direction: column; gap: var(--space-3); max-width: 24rem;">
+    <div class="field">
+      <label for="delete-confirm" class="label" style="font-size: 0.8125rem;">
+        Type <strong>{data.event.name}</strong> to confirm
+      </label>
+      <input
+        id="delete-confirm"
+        name="confirmation"
+        type="text"
+        class="input"
+        placeholder={data.event.name}
+        required
+        autocomplete="off"
+      />
+    </div>
+    <div>
+      <button type="submit" class="btn btn-danger">delete event</button>
+    </div>
+  </form>
+</div>
+
 <!-- ─── Submissions ────────────────────────────────────────────────────────── -->
 <div class="section-head">
   <span class="section-label">submissions</span>
