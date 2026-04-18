@@ -8,6 +8,7 @@
   let editDescription = $state('')
   let editDate = $state('')
   let showPreview = $state(false)
+  let joinCodeFullscreenEl = $state<HTMLElement | null>(null)
 
   $effect(() => {
     editName = data.event.name
@@ -16,6 +17,11 @@
   })
 
   let previewHtml = $derived(editDescription ? marked(editDescription) as string : '')
+
+  const showJoinCodeFullscreen = async () => {
+    if (!joinCodeFullscreenEl) return
+    await joinCodeFullscreenEl.requestFullscreen()
+  }
 </script>
 
 <svelte:head><title>manage — {data.event.name}</title></svelte:head>
@@ -27,7 +33,7 @@
     </p>
     <h1 class="mb-3">{data.event.name}</h1>
     <div class="cluster" style="--cluster-gap: var(--space-3);">
-      <span class="badge {data.event.status === 'open' ? 'badge-open' : 'badge-closed'}">{data.event.status}</span>
+      <span class="badge {data.event.status === 'submissions_open' || data.event.status === 'judging_open' ? 'badge-open' : 'badge-closed'}">{data.event.status.replace(/_/g, ' ')}</span>
       <span class="text-sm text-muted">{data.event.date}</span>
     </div>
   </div>
@@ -38,21 +44,39 @@
   <div style="padding: var(--space-6); border-right: 1px solid var(--border);">
     <p class="section-label mb-3">join code</p>
     <p class="join-code" data-testid="join-code">{data.event.join_code}</p>
+    <button type="button" class="btn btn-secondary mt-4" style="padding: var(--space-2) var(--space-4);" onclick={showJoinCodeFullscreen}>
+      show fullscreen
+    </button>
   </div>
   <div style="padding: var(--space-6); display: flex; flex-direction: column; justify-content: space-between;">
     <p class="section-label mb-3">event status</p>
-    {#if data.event.status === 'open'}
+    {#if data.event.status === 'submissions_open'}
       <form method="POST" action="?/setStatus">
-        <button type="submit" name="action" value="close" class="btn btn-danger" style="padding: var(--space-2) var(--space-4);">
-          close event
+        <button type="submit" name="action" value="close_submissions" class="btn btn-danger" style="padding: var(--space-2) var(--space-4);">
+          close submissions
+        </button>
+      </form>
+    {:else if data.event.status === 'submissions_closed'}
+      <div class="cluster" style="--cluster-gap: var(--space-3);">
+        <form method="POST" action="?/setStatus">
+          <button type="submit" name="action" value="reopen_submissions" class="btn btn-secondary" style="padding: var(--space-2) var(--space-4);">
+            reopen submissions
+          </button>
+        </form>
+        <form method="POST" action="?/setStatus">
+          <button type="submit" name="action" value="open_judging" class="btn btn-primary" style="padding: var(--space-2) var(--space-4);">
+            open judging
+          </button>
+        </form>
+      </div>
+    {:else if data.event.status === 'judging_open'}
+      <form method="POST" action="?/setStatus">
+        <button type="submit" name="action" value="close_judging" class="btn btn-danger" style="padding: var(--space-2) var(--space-4);">
+          close judging
         </button>
       </form>
     {:else}
-      <form method="POST" action="?/setStatus">
-        <button type="submit" name="action" value="open" class="btn btn-secondary" style="padding: var(--space-2) var(--space-4);">
-          reopen event
-        </button>
-      </form>
+      <span class="text-sm text-muted">judging closed</span>
     {/if}
   </div>
 </div>
@@ -65,6 +89,31 @@
 {#if form?.action === 'editEvent' && form?.error}
   <div class="alert alert-error mb-6">{form.error}</div>
 {/if}
+
+<div class="join-code-fullscreen" bind:this={joinCodeFullscreenEl} aria-hidden="true">{data.event.join_code}</div>
+
+<style>
+  .join-code-fullscreen {
+    display: none;
+  }
+
+  .join-code-fullscreen:fullscreen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    border: 0;
+    background: #000;
+    color: #fff;
+    font-size: clamp(3rem, 22vw, 22rem);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+    text-transform: uppercase;
+  }
+</style>
 {#if form?.action === 'editEvent' && form?.success}
   <div class="alert alert-success mb-6">Event updated.</div>
 {/if}
@@ -77,7 +126,7 @@
 
   <div class="field">
     <label for="edit-date" class="label">Date</label>
-    <input id="edit-date" name="date" type="text" class="input" required bind:value={editDate} placeholder="e.g. April 20, 2026" />
+    <input id="edit-date" name="date" type="date" class="input" required bind:value={editDate} style="width: fit-content;" />
   </div>
 
   <div class="field">

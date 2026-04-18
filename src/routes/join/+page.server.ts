@@ -22,7 +22,7 @@ export const actions: Actions = {
     const event = await getEventByJoinCode(supabase, code)
     if (!event) return fail(400, { error: 'Invalid join code.' })
 
-    if (event.status === 'closed') {
+    if (event.status !== 'submissions_open') {
       return fail(400, { error: 'This event is no longer accepting participants.' })
     }
 

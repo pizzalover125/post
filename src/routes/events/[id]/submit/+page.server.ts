@@ -14,7 +14,7 @@ export const load: PageServerLoad = async ({ params, locals: { safeGetSession, s
   const membership = await getEventMembership(supabase, params.id, user.id)
   if (!membership || membership.role !== 'attendee') error(403, 'You must join this event to submit a project.')
 
-  if (event.status === 'closed') error(403, 'This event is closed.')
+  if (event.status !== 'submissions_open') error(403, 'Submissions are not open.')
 
   const project = await getAttendeeProject(supabase, params.id, user.id)
   const teamMembers = project ? await getProjectMembers(supabase, project.id) : []
@@ -29,7 +29,7 @@ export const actions: Actions = {
     if (!user) redirect(303, '/login')
 
     const event = await getEvent(supabase, params.id)
-    if (!event || event.status === 'closed') return fail(400, { error: 'Event is closed.' })
+    if (!event || event.status !== 'submissions_open') return fail(400, { error: 'Submissions are not open.' })
 
     const membership = await getEventMembership(supabase, params.id, user.id)
     if (!membership || membership.role !== 'attendee') return fail(403, { error: 'Not an attendee.' })

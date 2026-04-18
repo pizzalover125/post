@@ -94,14 +94,19 @@ export const actions: Actions = {
 
     const formData = await request.formData()
     const action = formData.get('action')?.toString()
-    if (action !== 'open' && action !== 'close') {
-      return fail(400, { error: 'Invalid action' })
+
+    const transitions: Record<string, string> = {
+      close_submissions:  'submissions_closed',
+      reopen_submissions: 'submissions_open',
+      open_judging:       'judging_open',
+      close_judging:      'judging_closed',
     }
 
-    const status = action === 'close' ? 'closed' : 'open'
+    const newStatus = transitions[action ?? '']
+    if (!newStatus) return fail(400, { error: 'Invalid action' })
 
     try {
-      await setEventStatus(supabase, params.id, status)
+      await setEventStatus(supabase, params.id, newStatus as any)
     } catch (e) {
       return fail(500, { error: 'Failed to update event status' })
     }

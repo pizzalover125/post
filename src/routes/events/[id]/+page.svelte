@@ -4,6 +4,15 @@
   let { data }: { data: PageData } = $props()
 
   let descriptionHtml = $derived(data.event.description ? marked(data.event.description) as string : '')
+
+  const STATUS_LABEL: Record<string, string> = {
+    submissions_open:   'open',
+    submissions_closed: 'submissions closed',
+    judging_open:       'judging',
+    judging_closed:     'closed',
+  }
+  let statusLabel = $derived(STATUS_LABEL[data.event.status] ?? data.event.status)
+  let isActive = $derived(data.event.status === 'submissions_open' || data.event.status === 'judging_open')
 </script>
 
 <svelte:head><title>{data.event.name} — post</title></svelte:head>
@@ -13,15 +22,17 @@
     <h1 class="mb-3">{data.event.name}</h1>
     <div class="cluster" style="--cluster-gap: var(--space-3);">
       <span class="text-sm text-muted">{data.event.date}</span>
-      <span class="badge {data.event.status === 'open' ? 'badge-open' : 'badge-closed'}">{data.event.status}</span>
+      <span class="badge {isActive ? 'badge-open' : 'badge-closed'}">{statusLabel}</span>
     </div>
     {#if descriptionHtml}
       <div class="md-content mt-4" style="max-width: 36rem;">{@html descriptionHtml}</div>
     {/if}
   </div>
   <div class="shrink-0">
-    {#if data.membership?.role === 'attendee'}
+    {#if data.membership?.role === 'attendee' && data.event.status === 'submissions_open'}
       <a href="/events/{data.event.id}/submit" class="btn btn-primary">submit project</a>
+    {:else if data.membership?.role === 'judge' && data.event.status === 'judging_open'}
+      <a href="/events/{data.event.id}/judge" class="btn btn-primary">judge projects</a>
     {:else if !data.membership}
       <a href="/join" class="btn btn-secondary">join event</a>
     {/if}
@@ -36,7 +47,7 @@
 {#if data.projects.length === 0}
   <div class="empty">
     No submissions yet.
-    {#if data.membership?.role === 'attendee'}
+    {#if data.membership?.role === 'attendee' && data.event.status === 'submissions_open'}
       <a href="/events/{data.event.id}/submit" style="color: var(--text); text-decoration: underline; text-underline-offset: 3px; margin-left: 4px;">Be first →</a>
     {/if}
   </div>
