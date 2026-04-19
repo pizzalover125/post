@@ -278,13 +278,6 @@ export const actions: Actions = {
     const { event, fail: authFail } = await requireOrganizer(supabase, params, user.id)
     if (authFail) return authFail
 
-    const formData    = await request.formData()
-    const confirmation = formData.get('confirmation')?.toString().trim()
-
-    if (confirmation !== event!.name) {
-      return fail(400, { action: 'deleteEvent', error: 'Event name does not match.' })
-    }
-
     try {
       await deleteEvent(supabase, params.id)
     } catch {

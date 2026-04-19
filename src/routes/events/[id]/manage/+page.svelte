@@ -4,6 +4,7 @@
 
   let { data, form }: { data: PageData; form: ActionData } = $props()
 
+  let showDeleteModal = $state(false)
   let editName = $state('')
   let editDescription = $state('')
   let editDate = $state('')
@@ -281,32 +282,37 @@
 
 <div style="border: 1px solid var(--error); border-radius: var(--radius); padding: var(--space-6); margin-bottom: var(--space-12);">
   <p class="text-sm mb-1" style="font-weight: 500;">Delete this event</p>
-  <p class="text-sm text-muted mb-5">This will permanently delete the event, all submissions, scores, and judging data. This cannot be undone.</p>
-
+  <p class="text-sm text-muted mb-5">Permanently deletes the event, all submissions, scores, and judging data.</p>
   {#if form?.action === 'deleteEvent' && form?.error}
     <div class="alert alert-error mb-4">{(form as any).error}</div>
   {/if}
-
-  <form method="POST" action="?/deleteEvent" style="display: flex; flex-direction: column; gap: var(--space-3); max-width: 24rem;">
-    <div class="field">
-      <label for="delete-confirm" class="label" style="font-size: 0.8125rem;">
-        Type <strong>{data.event.name}</strong> to confirm
-      </label>
-      <input
-        id="delete-confirm"
-        name="confirmation"
-        type="text"
-        class="input"
-        placeholder={data.event.name}
-        required
-        autocomplete="off"
-      />
-    </div>
-    <div>
-      <button type="submit" class="btn btn-danger">delete event</button>
-    </div>
-  </form>
+  <button type="button" class="btn btn-danger" onclick={() => showDeleteModal = true}>delete event</button>
 </div>
+
+{#if showDeleteModal}
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="delete-modal-title"
+    style="position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: var(--space-4);"
+  >
+    <div
+      style="position: absolute; inset: 0; background: rgba(0,0,0,0.6);"
+      onclick={() => showDeleteModal = false}
+      aria-hidden="true"
+    ></div>
+    <div style="position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-8); max-width: 22rem; width: 100%;">
+      <h2 id="delete-modal-title" style="font-size: 1rem; margin-bottom: var(--space-3);">Delete "{data.event.name}"?</h2>
+      <p class="text-sm text-muted mb-6">This cannot be undone. All submissions, scores, and judging data will be permanently deleted.</p>
+      <div class="cluster" style="--cluster-gap: var(--space-3);">
+        <form method="POST" action="?/deleteEvent">
+          <button type="submit" class="btn btn-danger">yes, delete</button>
+        </form>
+        <button type="button" class="btn btn-secondary" onclick={() => showDeleteModal = false}>cancel</button>
+      </div>
+    </div>
+  </div>
+{/if}
 
 <!-- ─── Submissions ────────────────────────────────────────────────────────── -->
 <div class="section-head">
