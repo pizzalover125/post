@@ -1,5 +1,5 @@
 {
-	"name": "devpost",
+	"name": "post",
 	"private": true,
 	"version": "0.0.1",
 	"type": "module",
@@ -12,12 +12,21 @@
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
 	},
 	"devDependencies": {
-		"@sveltejs/adapter-auto": "^7.0.1",
+		"@playwright/test": "^1.59.1",
+		"@sveltejs/adapter-vercel": "^6.3.3",
 		"@sveltejs/kit": "^2.57.0",
 		"@sveltejs/vite-plugin-svelte": "^7.0.0",
+		"autoprefixer": "^10.5.0",
+		"postcss": "^8.5.10",
+		"supabase": "^2.92.1",
 		"svelte": "^5.55.2",
 		"svelte-check": "^4.4.6",
 		"typescript": "^6.0.2",
 		"vite": "^8.0.7"
+	},
+	"dependencies": {
+		"@supabase/ssr": "^0.10.2",
+		"@supabase/supabase-js": "^2.103.3",
+		"marked": "^18.0.2"
 	}
 }

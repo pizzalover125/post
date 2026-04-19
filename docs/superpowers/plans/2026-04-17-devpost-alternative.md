@@ -1,4 +1,4 @@
-# Devpost Alternative Implementation Plan
+# Post Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -864,7 +864,7 @@ export const load: LayoutServerLoad = async ({ locals: { safeGetSession } }) => 
 </script>
 
 <nav class="border-b px-6 py-3 flex items-center justify-between">
-  <a href="/" class="font-semibold text-lg">HackSubmit</a>
+  <a href="/" class="font-semibold text-lg">Post</a>
   <div class="flex gap-4 items-center">
     {#if data.user}
       <a href="/dashboard" class="text-sm">Dashboard</a>
@@ -937,7 +937,7 @@ export const actions: Actions = {
   export let data: PageData
 </script>
 
-<svelte:head><title>Sign in — HackSubmit</title></svelte:head>
+<svelte:head><title>Sign in — Post</title></svelte:head>
 
 <div class="max-w-sm mx-auto mt-16">
   <h1 class="text-2xl font-bold mb-2">Sign in</h1>
@@ -1074,7 +1074,7 @@ git commit -m "chore: add Playwright config and test auth helper"
 Replace `src/routes/+page.svelte`:
 
 ```svelte
-<svelte:head><title>HackSubmit — Hackathon Project Submissions</title></svelte:head>
+<svelte:head><title>Post — Hackathon Project Submissions</title></svelte:head>
 
 <div class="text-center mt-16">
   <h1 class="text-4xl font-bold mb-4">Submit your hackathon project</h1>
@@ -1176,7 +1176,7 @@ export const load: PageServerLoad = async ({ locals: { safeGetSession, supabase 
   export let data: PageData
 </script>
 
-<svelte:head><title>Dashboard — HackSubmit</title></svelte:head>
+<svelte:head><title>Dashboard — Post</title></svelte:head>
 
 <div class="flex items-center justify-between mb-8">
   <h1 class="text-2xl font-bold">Dashboard</h1>
@@ -1344,7 +1344,7 @@ export const actions: Actions = {
   export let form: ActionData
 </script>
 
-<svelte:head><title>Create Event — HackSubmit</title></svelte:head>
+<svelte:head><title>Create Event — Post</title></svelte:head>
 
 <div class="max-w-lg">
   <h1 class="text-2xl font-bold mb-6">Create event</h1>
@@ -1451,7 +1451,7 @@ export const load: PageServerLoad = async ({ params, locals: { safeGetSession, s
   export let data: PageData
 </script>
 
-<svelte:head><title>{data.event.name} — HackSubmit</title></svelte:head>
+<svelte:head><title>{data.event.name} — Post</title></svelte:head>
 
 <div class="mb-8">
   <div class="flex items-start justify-between">
@@ -1619,7 +1619,7 @@ export const actions: Actions = {
   export let form: ActionData
 </script>
 
-<svelte:head><title>Join Event — HackSubmit</title></svelte:head>
+<svelte:head><title>Join Event — Post</title></svelte:head>
 
 <div class="max-w-sm mx-auto mt-16">
   <h1 class="text-2xl font-bold mb-2">Join an event</h1>
@@ -1934,7 +1934,7 @@ export const load: PageServerLoad = async ({ params, locals: { supabase } }) => 
   export let data: PageData
 </script>
 
-<svelte:head><title>{data.project.name} — HackSubmit</title></svelte:head>
+<svelte:head><title>{data.project.name} — Post</title></svelte:head>
 
 <div class="mb-2">
   <a href="/events/{data.event?.id}" class="text-sm text-gray-500 hover:underline">
