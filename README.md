@@ -1,42 +1,13 @@
-# sv
+# post
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+### inspiration
+Right now, Devpost is the main hackathon hosting platform. It is unfortunately closed source and in my opinion, quite cluttered. I wanted to change that, so I decided to make a free, open-source, minimalist tool to host hackathons. 
 
-## Creating a project
+### technical 
+Built with SvelteKit and Supabase. 
 
-If you're seeing this, you've probably already done this step. Congrats!
+### features
+run hackathons
+attend hackathons
+judge hackathons
 
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
-
-```sh
-# recreate this project
-npx sv@0.15.1 create --template minimal --types ts --no-install .
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
